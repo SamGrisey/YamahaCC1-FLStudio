@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Fader displayname="VU Meter dB Right">
+	<Background image="BackgrounddBR.png" />
+	<VU image="VUdBR.png" />	
+	<Texts font="Verdana" size="15" color="ffffff" coloronvu="000000">
+		<Text text="10" x="102" y="6"/>
+		<Text text="6" x="102" y="16"/>
+		<Text text="0" x="102" y="34"/>
+		<Text text="5" x="102" y="51"/>
+		<Text text="10" x="102" y="66"/>
+		<Text text="20" x="102" y="84"/>
+		<Text text="30" x="102" y="99"/>
+		<Text text="40" x="102" y="115"/>
+		<Text text="50" x="102" y="124"/>
+		<Text text="-oo" x="102" y="138"/>
+	</Texts>
+	<Padding >
+		<Top size="40" reservespace="true" background="dddddd" textcolor="#000000" textposition="center" textfont="Tahoma" textmaxsize="18" textminsize="6"/>
+		<Bottom size="40" reservespace="true"  background="dddddd" textcolor="#000000" textposition="center" textfont="Tahoma" textmaxsize="18" textminsize="6"/>
+	</Padding>
+</Fader>
