@@ -29,3 +29,11 @@ Yamaha CC1 implementation for FL Studio
 * The duration of time in seconds between a supported physical button being held and repeat button inputs begin.
 ##### HW_PAN_STEP
 * Step size of the pan knob in pct/100. Ex: 0.02 = 2% change per twist event.
+## Known Issues
+#### Some of my mixers tracks are really laggy and unresponsive to processing controller input
+* This issue stems from track plugin latency compensation (the little orange clock button underneath the track effect master toggle). When this value gets large, the track becomes nigh unresponsive to controller input. For reference, my master channel typically sits at ~650ms of plugin latency and is absolutely unusable with the CC1 until I disable plugins. The root cause for why inputs seem to be altogether dropped with increasing track plugin latency is not known.
+#### Sometimes pressing the StreamDeck button to switch the active window doesn't work
+* I believe this issue stems from having the window in question in "detached" mode and placed on another monitor. Happens all the time to my Playlist window. The root cause is unknown since the api calls are being made correctly; spam some of the other window buttons and then try your desired window button again. That usually works for some reason.
+#### Pressing the `R` key toggles the light on the `W` key
+* This is a bug in Yamaha's Mackie HUI implementation, the `W` and `R` keys broadcast the same series of MIDI events and are indistinguishable from each other despite calling different actions in the HUI driver.
+* Fun fact: While the LED for the `W` key is properly addressable, the LED for the `R` is is only addressable by writing byte values which are out-of-bounds of the HUI spec. Attempting to "cheat" in this way to gain control over the `R` LED leads to undefined side effects with the `W` LED as well.
