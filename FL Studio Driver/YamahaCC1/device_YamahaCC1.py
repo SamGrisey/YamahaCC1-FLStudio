@@ -1,7 +1,7 @@
 # name=Yamaha CC1
 # url=
 # supportedDevices=CC1
-# version 2026.3.1
+# version 2026.3.2
 
 from typing import TYPE_CHECKING
 import patterns
@@ -152,12 +152,13 @@ class TYamahaCC1():
 		self.jog2_selected = False
 		self.dirty_mixer_tracks = set()
 		self.bus_choice = None
+		self.ready = False
 
 		self.SyncHardwareFader()
 		self.SyncTransportLEDs()
 
 	def OnInit(self):
-		self.__init__()
+		pass
 
 	def OnDeInit(self):
 		self.SetLEDState(LED_MUTE, False)
@@ -172,9 +173,15 @@ class TYamahaCC1():
 		self.SetLEDState(LED_REC, False)
 
 	def OnDirtyMixerTrack(self, SetTrackNum):
+		if not self.ready:
+			return
+		
 		self.dirty_mixer_tracks.add(SetTrackNum)
 
 	def OnRefresh(self, flags: int):
+		if not self.ready:
+			return
+		
 		# Writeback dirty mixer tracks to hardware
 		if bool(flags & 4) and mixer.trackNumber() in self.dirty_mixer_tracks or -1 in self.dirty_mixer_tracks:
 			self.SyncHardwareFader()
@@ -189,6 +196,8 @@ class TYamahaCC1():
 
 	def OnMidiMsg(self, event: 'fl_classes.FlMidiMsg'):
 		event.handled = True
+		if not self.ready:
+			return
 
 		if event.midiId == midi.MIDI_CONTROLCHANGE:
 			# Bus Choice
@@ -379,6 +388,10 @@ class TYamahaCC1():
 
 		# Do LEDs
 		self.SyncTransportLEDs()
+
+		# Mark system ready after first idle interval to try and avoid noise from
+		# old midi events sent before program start
+		self.ready = True
 
 	def SyncHardwareFader(self):
 		if not self.fader_held and (tracknum := mixer.trackNumber()) <= 500 and self.fader_mode == FADER_MODE_FADER and device.isAssigned():

@@ -1,7 +1,7 @@
 # name=Yamaha CC1 Keypad
 # url=
 # supportedDevices=CC1
-# version 2026.3.1
+# version 2026.3.2
 
 from typing import TYPE_CHECKING
 import patterns
