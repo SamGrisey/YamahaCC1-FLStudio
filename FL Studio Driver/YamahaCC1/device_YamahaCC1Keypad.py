@@ -185,11 +185,8 @@ class TYamahaCC1KP():
 			)
 
 	def OnIdle(self):
-		now = time.monotonic()
-
 		self.SendBoolFlags()
 		self.WriteSelectedChannelVU()
-		# print('OnIdle fired')
 
 	def SendBoolFlags(self, force_update: bool = False):
 		if device.isAssigned():

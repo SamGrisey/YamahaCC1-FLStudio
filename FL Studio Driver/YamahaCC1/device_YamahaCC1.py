@@ -143,7 +143,7 @@ class TYamahaCC1():
 		# Scaled fader midi bytes after last fader release (to ignore multiclicks if fader moves too much)
 		self.last_input_fader_msb = 0
 
-		# Queued HW fader move to avoid thrashing motor too much
+		# Queued HW fader position command to avoid thrashing motor too much
 		self.last_hw_fader_sync_time_sec = 0
 		self.pending_hw_fader_sync_sw_volts = None
 
@@ -380,8 +380,6 @@ class TYamahaCC1():
 		# Do LEDs
 		self.SyncTransportLEDs()
 
-		# print('OnIdle fired')
-
 	def SyncHardwareFader(self):
 		if not self.fader_held and (tracknum := mixer.trackNumber()) <= 500 and self.fader_mode == FADER_MODE_FADER and device.isAssigned():
 			if (now := time.monotonic()) - self.last_hw_fader_sync_time_sec >= HW_FADER_SYNC_MIN_PERIOD_SEC:
@@ -407,19 +405,20 @@ class TYamahaCC1():
 			mixer.setTrackVolume(tracknum, sw_fader_volts)
 	
 	def SyncTransportLEDs(self):
-		# Blink PLAY if paused
 		tracknum = mixer.trackNumber()
+		now = time.monotonic()
 		if tracknum < 500:
 			self.SetLEDState(LED_ARM, mixer.isTrackArmed(mixer.trackNumber()))
 			self.SetLEDState(LED_MUTE, mixer.isTrackMuted(mixer.trackNumber()))
 			# Blink SOLO if soloed
-			self.SetLEDState(LED_SOLO, bool(mixer.isTrackSolo(mixer.trackNumber())) and time.monotonic() % 1 < 0.5)
+			self.SetLEDState(LED_SOLO, bool(mixer.isTrackSolo(mixer.trackNumber())) and now % 1 < 0.5)
 		else:
 			self.SetLEDState(LED_ARM, False)
 			self.SetLEDState(LED_MUTE, False)
 			self.SetLEDState(LED_SOLO, False)
 
-		self.SetLEDState(LED_PLAY, bool(transport.isPlaying()) or (transport.getSongPos() > 0 and time.monotonic() % 2 < 1))
+		# Blink PLAY if paused
+		self.SetLEDState(LED_PLAY, bool(transport.isPlaying()) or (transport.getSongPos() > 0 and now % 2 < 1))
 		self.SetLEDState(LED_STOP, not bool(transport.isPlaying()))
 		self.SetLEDState(LED_REC, bool(transport.isRecording()))
 		self.SetLEDState(LED_LOOP, transport.getLoopMode() == 0)
